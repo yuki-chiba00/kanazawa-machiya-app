@@ -24,21 +24,35 @@
 
     <!-- メインコンテンツ -->
     <main class="max-w-md mx-auto p-4">
-        
+
+        <!-- QR読取直後・選択時のコンパクト解説バナー -->
+        <section id="spot-brief-card" class="hidden mb-4 bg-white border-2 border-amber-300 rounded-xl p-3.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">📖 読み取りスポット解説</span>
+                <button type="button" onclick="closeBriefCard()" class="text-xs text-gray-500 hover:text-gray-800 font-bold">✕ 閉じる</button>
+            </div>
+            <h3 id="brief-title" class="text-sm font-bold text-amber-950 mb-1"></h3>
+            <p id="brief-history" class="text-xs leading-relaxed text-gray-700 mb-2"></p>
+            <div class="bg-amber-50/90 border border-amber-200/80 rounded-lg p-2.5">
+                <p class="text-[11px] font-bold text-amber-950 mb-1">✨ 見どころポイント</p>
+                <ul id="brief-highlights" class="text-[11px] text-gray-700 space-y-1"></ul>
+            </div>
+        </section>
+
         <!-- タブ1: マップ画面 -->
         <div id="tab-map" class="tab-content">
             <div class="flex justify-between items-center mb-2">
                 <h2 class="text-md font-bold text-amber-900">📍 Googleマップ＆町家スポット</h2>
                 <span class="text-[10px] bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full font-bold">Googleマップ連携</span>
             </div>
-            
+
             <div class="w-full h-56 rounded-lg shadow mb-3 overflow-hidden border border-amber-200">
-                <iframe 
-                    width="100%" 
-                    height="100%" 
-                    style="border:0;" 
-                    allowfullscreen="" 
-                    loading="lazy" 
+                <iframe
+                    width="100%"
+                    height="100%"
+                    style="border:0;"
+                    allowfullscreen=""
+                    loading="lazy"
                     referrerpolicy="no-referrer-when-downgrade"
                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d6399.6!2d136.655!3d36.570!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x5ff8c5d2b7a9b1c7%3A0x0!2z6YeO5rWZ5paw55S6!5e0!3m2!1sja!2sjp!4v1700000000000!5m2!1sja!2sjp">
                 </iframe>
@@ -58,7 +72,7 @@
         <div id="tab-scan" class="tab-content hidden">
             <h2 class="text-md font-bold mb-2 text-amber-900">📷 QRコードを読み込む</h2>
             <p class="text-xs text-gray-600 mb-3">現地の町家にあるQRコードをカメラにかざしてください。</p>
-            
+
             <div class="bg-white p-3 rounded-lg shadow mb-4 text-center">
                 <div id="reader" class="w-full rounded overflow-hidden mb-2 bg-gray-100 min-h-[220px]"></div>
                 <div id="scan-result" class="text-xs font-bold text-amber-900 mt-2">カメラを起動中...</div>
@@ -80,7 +94,7 @@
         <div id="tab-stamps" class="tab-content hidden">
             <h2 class="text-md font-bold mb-2 text-amber-900">⛩️ スタンプ帳＆スポット別クーポン</h2>
             <p class="text-xs text-gray-600 mb-3">集めたスタンプと、それぞれのスポットで使える個別クーポンを確認できます。</p>
-            
+
             <div class="bg-white p-3 rounded-lg shadow mb-4">
                 <div class="flex justify-between items-center mb-2"><h3 class="font-bold text-sm text-amber-900">スタンプ獲得状況</h3><span id="stamp-count" class="font-bold text-amber-900" aria-live="polite">0 / 4個</span></div>
                 <div id="stamp-progress" role="progressbar" aria-label="スタンプ獲得状況" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" class="h-3 bg-gray-200 rounded-full overflow-hidden mb-3"><div id="stamp-progress-fill" class="h-full bg-amber-700 transition-all duration-500" style="width:0%"></div></div>
@@ -102,8 +116,8 @@
             <div class="text-3xl mb-2">⚠️</div>
             <h3 class="font-bold text-base text-gray-800 mb-2" id="modal-title">クーポンを発券しますか？</h3>
             <p class="text-xs text-red-600 font-bold bg-red-50 p-2.5 rounded border border-red-200 mb-4 text-left leading-relaxed">
-                ・発券は**1回限り**です。<br>
-                ・発券後**5分以内**に店頭で提示してください。<br>
+                ・発券は<strong>1回限り</strong>です。<br>
+                ・発券後<strong>5分以内</strong>に店頭で提示してください。<br>
                 ・5分経過するとクーポンは失効し、消去されます。
             </p>
             <div class="flex gap-2">
@@ -137,79 +151,113 @@
     <script>
         const spots = [
             {
-                        "id": 1,
-                        "name": "旧涌波家住宅（ひがし茶屋休憩館）",
-                        "category": "歴史的町家・文化財",
-                        "badgeColor": "bg-red-100 text-red-800",
-                        "query": "金沢市観音町1丁目3番8号",
-                        "desc": "江戸時代末期に建てられたと推定される町家。現在はひがし茶屋休憩館として活用されています。",
-                        "history": "2003年に調査に基づき復元整備され、明治期の姿を伝えています。蔀や古格子など、古い町家の表構えが見どころです。",
-                        "address": "金沢市観音町1丁目3番8号",
-                        "image": "images/machiya1.jpg",
-                        "source": "https://www4.city.kanazawa.lg.jp/soshikikarasagasu/bunkazaihogoka/gyomuannai/3/1/1/siteibunkazai/1/5893.html",
-                        "qrCode": "MACHiYA_ID_1",
-                        "couponCode": "KM-HIGASHI-2026",
-                        "couponTitle": "【デモ用・実店舗では使用不可】ひがし茶屋街・伝統茶屋の特製お茶菓子100円割引"
+                "id": 1,
+                "name": "旧涌波家住宅（ひがし茶屋休憩館）",
+                "category": "歴史的町家・文化財",
+                "badgeColor": "bg-red-100 text-red-800",
+                "query": "金沢市観音町1丁目3番8号",
+                "desc": "江戸時代末期に建てられたと推定される町家。現在はひがし茶屋休憩館として活用されています。",
+                "history": "江戸時代に藩の許可を得て整備された茶屋建築の姿を色濃く残す町家です。外からは見えにくく内から外を見渡せる繊細な木製格子「木虫籠（きむすこ）」が特徴で、2003年の調査に基づき明治期の姿へ復元整備されました。格式高い二階建ての造りと優美な街並みが調和し、当時の文化と静謐な空気を体感できます。",
+                "highlights": [
+                    "繊細な「木虫籠」：外から見えず中から見える伝統の格子細工",
+                    "二階建ての茶屋造り：お座敷として使われた開放的な二階構造"
+                ],
+                "address": "金沢市観音町1丁目3番8号",
+                "image": "images/machiya1.jpg",
+                "source": "https://www4.city.kanazawa.lg.jp/soshikikarasagasu/bunkazaihogoka/gyomuannai/3/1/1/siteibunkazai/1/5893.html",
+                "qrCode": "MACHiYA_ID_1",
+                "couponCode": "KM-HIGASHI-2026",
+                "couponTitle": "【デモ用・実店舗では使用不可】ひがし茶屋街・伝統茶屋の特製お茶菓子100円割引"
             },
             {
-                        "id": 2,
-                        "name": "金澤町家情報館",
-                        "category": "町家の保全・情報発信",
-                        "badgeColor": "bg-blue-100 text-blue-800",
-                        "query": "金沢市茨木町53番地",
-                        "desc": "歴史ある町家を改修し、金澤町家の保全や活用について情報を発信する施設です。",
-                        "history": "江戸時代に建築された町家を整備した施設で、金澤町家の暮らしや建築文化を体感できます。",
-                        "address": "金沢市茨木町53番地",
-                        "image": "images/machiya2.jpg",
-                        "source": "https://kanazawa-machiyajouho.jp/",
-                        "qrCode": "MACHiYA_ID_2",
-                        "couponCode": "KM-KASUE-2026",
-                        "couponTitle": "【デモ用・実店舗では使用不可】主計町・一棟貸し宿泊ご優待（館内利用券500円分）"
+                "id": 2,
+                "name": "金澤町家情報館",
+                "category": "町家の保全・情報発信",
+                "badgeColor": "bg-blue-100 text-blue-800",
+                "query": "金沢市茨木町53番地",
+                "desc": "歴史ある町家を改修し、金澤町家の保全や活用について情報を発信する施設です。",
+                "history": "江戸時代に建築された町家を整備した施設で、梁や柱などの構造美を残しながら暮らしと建築文化を学べます。夕暮れ時に灯る柔らかな明かりと周辺環境の調和の中で、金澤町家の「住まう・活かす」魅力を間近に感じられる拠点です。",
+                "highlights": [
+                    "構造美の継承：当時の柱や梁を活かした改修空間",
+                    "保全の学び場：町家の仕組みや暮らしを体感できる展示"
+                ],
+                "address": "金沢市茨木町53番地",
+                "image": "images/machiya2.jpg",
+                "source": "https://kanazawa-machiyajouho.jp/",
+                "qrCode": "MACHiYA_ID_2",
+                "couponCode": "KM-KASUE-2026",
+                "couponTitle": "【デモ用・実店舗では使用不可】主計町・一棟貸し宿泊ご優待（館内利用券500円分）"
             },
             {
-                        "id": 3,
-                        "name": "金沢学生のまち市民交流館（学生の家）",
-                        "category": "大正期の町家・交流施設",
-                        "badgeColor": "bg-green-100 text-green-800",
-                        "query": "金沢市片町2丁目5番17号",
-                        "desc": "大正時代の町家を改修した「学生の家」があり、学生と市民の交流に利用されています。",
-                        "history": "旧佐野家の建物は1916年（大正5年）に本宅として建てられました。外観や意匠を残して改修されています。",
-                        "address": "金沢市片町2丁目5番17号",
-                        "image": "images/machiya3.jpg",
-                        "source": "https://www4.city.kanazawa.lg.jp/soshikikarasagasu/kikakuchoseika/gyomuannai/8/1/1/4719.html",
-                        "qrCode": "MACHiYA_ID_3",
-                        "couponCode": "KM-NAGAMACHI-2026",
-                        "couponTitle": "【デモ用・実店舗では使用不可】長町武家屋敷カフェ・ドリンクサイズアップ無料券"
+                "id": 3,
+                "name": "金沢学生のまち市民交流館（学生の家）",
+                "category": "大正期の町家・交流施設",
+                "badgeColor": "bg-green-100 text-green-800",
+                "query": "金沢市片町2丁目5番17号",
+                "desc": "大正時代の町家を改修した「学生の家」があり、学生と市民の交流に利用されています。",
+                "history": "1916年（大正5年）に旧佐野家の本宅として建てられた町家を改修した交流拠点です。通りから奥へ続く細長い間取りや意匠を残しつつ、中庭の光を取り込む心地よい空間で学生と市民の活動をつないでいます。",
+                "highlights": [
+                    "大正期の意匠：外観や建具を残した歴史ある佇まい",
+                    "開かれた交流空間：散策の合間にも立ち寄りやすい土間・中庭"
+                ],
+                "address": "金沢市片町2丁目5番17号",
+                "image": "images/machiya3.jpg",
+                "source": "https://www4.city.kanazawa.lg.jp/soshikikarasagasu/kikakuchoseika/gyomuannai/8/1/1/4719.html",
+                "qrCode": "MACHiYA_ID_3",
+                "couponCode": "KM-NAGAMACHI-2026",
+                "couponTitle": "【デモ用・実店舗では使用不可】長町武家屋敷カフェ・ドリンクサイズアップ無料券"
             },
             {
-                        "id": 4,
-                        "name": "旧中村邸",
-                        "category": "近代の町家・歴史的建築",
-                        "badgeColor": "bg-purple-100 text-purple-800",
-                        "query": "金沢市本多町3丁目2番30号",
-                        "desc": "昭和初期に建てられた高町家形式の歴史的建築です。公開日は事前確認が必要です。",
-                        "history": "酒造業を営んだ中村氏の住居として1928年に建てられ、1966年に現在地へ移築改装されました。",
-                        "address": "金沢市本多町3丁目2番30号",
-                        "image": "images/machiya4.jpg",
-                        "source": "https://kanazawa.hakuichi.co.jp/blog/detail.php?blog_id=151",
-                        "qrCode": "MACHiYA_ID_4",
-                        "couponCode": "KM-KORINBO-2026",
-                        "couponTitle": "【デモ用・実店舗では使用不可】香林坊コミュニティ拠点・特製町家ポストカード進呈"
+                "id": 4,
+                "name": "旧中村邸",
+                "category": "近代の町家・歴史的建築",
+                "badgeColor": "bg-purple-100 text-purple-800",
+                "query": "金沢市本多町3丁目2番30号",
+                "desc": "昭和初期に建てられた高町家形式の歴史的建築です。公開日は事前確認が必要です。",
+                "history": "酒造業を営んだ中村氏の住居として1928年に建てられ、1966年に現在地へ移築改装された高町家形式の建築です。歴史ある建物を「残す」だけでなく移築してつないだ、近代町家保全の歩みを体感できます。",
+                "highlights": [
+                    "高町家形式の造形：近代建築の工夫が息づく立面と室内",
+                    "移築保存の歴史：地域で受け継がれてきた再生の記録"
+                ],
+                "address": "金沢市本多町3丁目2番30号",
+                "image": "images/machiya4.jpg",
+                "source": "https://kanazawa.hakuichi.co.jp/blog/detail.php?blog_id=151",
+                "qrCode": "MACHiYA_ID_4",
+                "couponCode": "KM-KORINBO-2026",
+                "couponTitle": "【デモ用・実店舗では使用不可】香林坊コミュニティ拠点・特製町家ポストカード進呈"
             }
-];
+        ];
 
         let collectedStamps = JSON.parse(localStorage.getItem('kanazawa_stamps')) || [];
-        let couponStates = JSON.parse(localStorage.getItem('kanazawa_coupon_states')) || {}; 
+        let couponStates = JSON.parse(localStorage.getItem('kanazawa_coupon_states')) || {};
         let html5QrCode = null;
         let scannerIsRunning = false;
         let timerIntervals = {};
         let newestStampId = null;
-        // 旧版で獲得済みのスタンプ・クーポンも引き継ぐ
-        let unlockedCoupons = new Set([...JSON.parse(localStorage.getItem('kanazawa_coupon_unlocked') || '[]'), ...collectedStamps, ...spots.filter(s => couponStates[s.id]).map(s => s.id)]);
+
+        let unlockedCoupons = new Set([
+            ...JSON.parse(localStorage.getItem('kanazawa_coupon_unlocked') || '[]'),
+            ...collectedStamps,
+            ...spots.filter(s => couponStates[s.id]).map(s => s.id)
+        ]);
         function saveUnlockedCoupons() {
             localStorage.setItem('kanazawa_coupon_unlocked', JSON.stringify([...unlockedCoupons]));
         }
         saveUnlockedCoupons();
+
+        function showBriefCard(spot) {
+            const card = document.getElementById('spot-brief-card');
+            document.getElementById('brief-title').textContent = spot.name;
+            document.getElementById('brief-history').textContent = spot.history;
+            const listEl = document.getElementById('brief-highlights');
+            listEl.innerHTML = spot.highlights.map(h => `<li>・${h}</li>`).join('');
+            card.classList.remove('hidden');
+        }
+
+        function closeBriefCard() {
+            document.getElementById('spot-brief-card').classList.add('hidden');
+        }
+
         function resetStamps() {
             if (!confirm('スタンプをすべてリセットしますか？ クーポンの獲得・発券履歴は残ります。')) return;
             collectedStamps = [];
@@ -224,6 +272,7 @@
             const hasStamp = collectedStamps.includes(spot.id);
             const item = document.createElement('div');
             item.className = "p-3 bg-gray-50 border border-gray-200 rounded-lg";
+            const highlightsHtml = spot.highlights.map(h => `<li>・${h}</li>`).join('');
             item.innerHTML = `
                 <div class="flex justify-between items-start mb-1">
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded ${spot.badgeColor}">📍 ${spot.category}</span>
@@ -232,7 +281,11 @@
                 <h4 class="font-bold text-sm text-gray-800 mb-2">${spot.name}</h4>
                 <img src="${spot.image}" alt="${spot.name}の写真（撮影・利用許可済みの画像を追加してください）" class="w-full h-40 object-cover rounded mb-2 bg-amber-50" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
                 <p style="display:none" class="text-xs bg-amber-50 rounded p-3 mb-2 text-amber-900">📷 写真準備中：imagesフォルダに撮影・利用許可済みの写真を追加してください。</p>
-                <p class="text-[11px] text-gray-700 mb-2"><strong>歴史・特徴：</strong>${spot.history}</p>
+                <p class="text-[11px] text-gray-700 leading-relaxed mb-2"><strong>歴史・特徴：</strong>${spot.history}</p>
+                <div class="bg-amber-50/80 border border-amber-200/70 rounded p-2 mb-2">
+                    <p class="text-[10px] font-bold text-amber-950 mb-0.5">見どころポイント</p>
+                    <ul class="text-[10px] text-gray-700 space-y-0.5">${highlightsHtml}</ul>
+                </div>
                 <a href="${spot.source}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-blue-700 underline block mb-2">情報の出典・詳しい紹介を見る</a>
                 <p class="text-[11px] text-gray-600 mb-2">${spot.desc}</p>
                 <div class="flex justify-end gap-1.5">
@@ -263,34 +316,31 @@
             qrDisplayContainer.appendChild(card);
         });
 
-        // カメラ起動関数（スマホ最適化・フォールバック対応）
+        // カメラ起動関数
         function startScanner() {
             if (scannerIsRunning) return;
-            
+
             const resultEl = document.getElementById('scan-result');
             resultEl.innerText = "カメラを初期化中...";
 
             html5QrCode = new Html5Qrcode("reader");
             html5QrCode.start(
                 { facingMode: "environment" },
-                {
-                    fps: 10,
-                    qrbox: { width: 220, height: 220 }
-                },
-                (decodedText, decodedResult) => {
+                { fps: 10, qrbox: { width: 220, height: 220 } },
+                (decodedText) => {
                     handleScanSuccess(decodedText);
                     stopScanner();
                 },
-                (errorMessage) => {}
+                () => {}
             ).then(() => {
                 scannerIsRunning = true;
                 resultEl.innerText = "QRコードをカメラにかざしてください";
-            }).catch(err => {
+            }).catch(() => {
                 html5QrCode.start(
                     {},
                     { fps: 10, qrbox: { width: 220, height: 220 } },
                     (decodedText) => { handleScanSuccess(decodedText); stopScanner(); },
-                    (err) => {}
+                    () => {}
                 ).then(() => {
                     scannerIsRunning = true;
                     resultEl.innerText = "QRコードをカメラにかざしてください";
@@ -307,7 +357,7 @@
                 html5QrCode.stop().then(() => {
                     scannerIsRunning = false;
                     const res = document.getElementById('scan-result');
-                    if(res) res.innerText = "カメラは停止しています";
+                    if (res) res.innerText = "カメラは停止しています";
                 }).catch(err => {
                     console.error("カメラ停止エラー", err);
                 });
@@ -319,6 +369,7 @@
             const matchedSpot = spots.find(spot => spot.qrCode === decodedText);
 
             if (matchedSpot) {
+                showBriefCard(matchedSpot);
                 if (!collectedStamps.includes(matchedSpot.id)) {
                     collectedStamps.push(matchedSpot.id);
                     const alreadyUnlocked = unlockedCoupons.has(matchedSpot.id);
@@ -326,7 +377,7 @@
                     saveUnlockedCoupons();
                     newestStampId = matchedSpot.id;
                     localStorage.setItem('kanazawa_stamps', JSON.stringify(collectedStamps));
-                    
+
                     if (navigator.vibrate) {
                         navigator.vibrate(200);
                     }
@@ -335,14 +386,14 @@
                     switchTab('stamps');
                     updateStampsUI();
                 } else {
-                    alert(`ℹ️ 【${matchedSpot.name}】のスタンプはすでに獲得済みです！`);
+                    alert(`ℹ️ 【${matchedSpot.name}】のスタンプはすでに獲得済みです！\n上部に解説とみどころを表示しました。`);
                 }
             } else {
                 alert(`⚠️ 有効な町家QRコードではありません (${decodedText})`);
             }
         }
 
-        // モダル制御
+        // モーダル制御
         let pendingSpotId = null;
 
         function openModal(spotId) {
@@ -358,7 +409,7 @@
             pendingSpotId = null;
         }
 
-        // クーポン発券処理（スポット別）
+        // クーポン発券処理
         function issueCoupon(spotId) {
             closeModal();
             const previous = couponStates[spotId];
@@ -367,12 +418,8 @@
                 updateStampsUI();
                 return;
             }
-            const expireTime = Date.now() + 5 * 60 * 1000; // 5分後
-            
-            couponStates[spotId] = {
-                expireTime: expireTime,
-                isUsed: false
-            };
+            const expireTime = Date.now() + 5 * 60 * 1000;
+            couponStates[spotId] = { expireTime: expireTime, isUsed: false };
             localStorage.setItem('kanazawa_coupon_states', JSON.stringify(couponStates));
             updateStampsUI();
         }
@@ -384,7 +431,6 @@
             function updateTimer() {
                 const now = Date.now();
                 const diff = Math.ceil((expireTime - now) / 1000);
-
                 const timerEl = document.getElementById(`coupon-timer-${spotId}`);
                 if (diff <= 0) {
                     clearInterval(timerIntervals[spotId]);
@@ -403,13 +449,13 @@
             timerIntervals[spotId] = setInterval(updateTimer, 1000);
         }
 
-        // 町家をモチーフにしたオリジナルの印影（実物の正確な外観図ではありません）
         const stampDesigns = {
             1: {color:'#a52b32', label:'涌波', motif:'<path d="M20 51L60 28L100 51M29 48V83H91V48M29 58H91M39 59V83M48 59V83M57 59V83M66 59V83M75 59V83M84 59V83"/>'},
             2: {color:'#245a88', label:'町家情報館', motif:'<path d="M18 48L60 26L102 48M28 46V83H92V46M28 62H92M38 50H53V60H38ZM67 50H82V60H67ZM40 66V83M49 66V83M70 66V83M79 66V83"/>'},
             3: {color:'#28704d', label:'学生の家', motif:'<path d="M19 50L60 29L101 50M28 48V83H92V48M36 56H54V70H36ZM66 56H84V70H66ZM54 83V73Q60 65 66 73V83M45 56V70M75 56V70"/>'},
             4: {color:'#75427d', label:'中村邸', motif:'<path d="M22 43L60 24L98 43M30 41V83H90V41M24 61L60 51L96 61M38 44H54V53H38ZM66 44H82V53H66ZM40 64V83M50 64V83M60 64V83M70 64V83M80 64V83"/>'}
         };
+
         function stampArtwork(spot, hasStamp) {
             const d = stampDesigns[spot.id];
             const color = hasStamp ? d.color : '#9ca3af';
@@ -419,17 +465,16 @@
             </svg>`;
         }
 
-        // スタンプ・クーポンUIの更新
         function updateStampsUI() {
             const grid = document.getElementById('stamp-grid');
-            if(!grid) return;
+            if (!grid) return;
             grid.innerHTML = "";
             const count = spots.filter(spot => collectedStamps.includes(spot.id)).length;
             document.getElementById('stamp-count').textContent = `${count} / ${spots.length}個`;
             document.getElementById('stamp-progress').setAttribute('aria-valuenow', count);
             document.getElementById('stamp-progress-fill').style.width = `${count / spots.length * 100}%`;
             document.getElementById('stamp-complete').classList.toggle('hidden', count !== spots.length);
-            
+
             spots.forEach(spot => {
                 const hasStamp = collectedStamps.includes(spot.id);
                 const card = document.createElement('div');
@@ -453,21 +498,19 @@
                 }
             });
             newestStampId = null;
-            // スポット別クーポンカードの生成
+
             const couponContainer = document.getElementById('coupon-container');
-            if(couponContainer) {
+            if (couponContainer) {
                 Object.values(timerIntervals).forEach(clearInterval);
                 couponContainer.innerHTML = `<h3 class="font-bold text-xs text-gray-500 uppercase mb-2">🎟️ スポット別特典クーポン一覧</h3>`;
-                
+
                 spots.forEach(spot => {
-                    const hasStamp = collectedStamps.includes(spot.id);
                     const state = couponStates[spot.id] || { expireTime: 0, isUsed: false };
                     const now = Date.now();
                     const cardBox = document.createElement('div');
                     cardBox.className = "bg-white p-4 rounded-lg shadow border border-amber-100";
 
                     if (!unlockedCoupons.has(spot.id)) {
-                        // ロック中
                         cardBox.innerHTML = `
                             <div class="flex items-center justify-between mb-1">
                                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-gray-100 text-gray-500">🔒 ${spot.name}</span>
@@ -477,7 +520,6 @@
                             <p class="text-[10px] text-gray-500">現地でこのスポットのQRコードを読み込むとクーポンが解放されます。</p>
                         `;
                     } else if (state.isUsed || (state.expireTime > 0 && now >= state.expireTime)) {
-                        // 失効・使用済み
                         state.isUsed = true;
                         couponStates[spot.id] = state;
                         localStorage.setItem('kanazawa_coupon_states', JSON.stringify(couponStates));
@@ -490,26 +532,21 @@
                             <p class="text-[10px] text-gray-400">有効期限（5分）が切れたか、すでに使用されました。</p>
                         `;
                     } else if (state.expireTime > 0 && now < state.expireTime) {
-                        // 発券中・カウントダウン中
                         cardBox.innerHTML = `
                             <div class="flex items-center justify-between mb-1">
                                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-green-100 text-green-800">🎉 ${spot.name} - クーポン提示中</span>
                             </div>
                             <h4 class="font-bold text-xs text-amber-900 mb-2">${spot.couponTitle}</h4>
-                            
                             <div class="bg-red-50 text-red-600 border border-red-200 p-2 rounded mb-2 text-xs font-bold text-center">
                                 ⏳ 有効期限残り: <span id="coupon-timer-${spot.id}" class="text-base font-mono">05:00</span>
                             </div>
-
                             <div class="bg-amber-100 border-2 border-dashed border-amber-400 p-3 rounded text-amber-900 font-mono text-center">
                                 <span class="text-[9px] text-amber-800 block mb-0.5 font-sans font-bold">【 店頭提示用コード 】</span>
                                 <span class="text-base font-extrabold tracking-wider">${spot.couponCode}</span>
                             </div>
                             <p class="text-[10px] text-gray-500 mt-2 text-center">※お店のスタッフにこの画面をご提示ください。</p>
                         `;
-
                     } else {
-                        // 獲得済みだが未発券
                         cardBox.innerHTML = `
                             <div class="flex items-center justify-between mb-1">
                                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">🎁 ${spot.name}</span>
@@ -528,7 +565,6 @@
             }
         }
 
-        // タブ切り替え
         function switchTab(tabName) {
             if (tabName !== 'scan') {
                 stopScanner();
@@ -540,11 +576,9 @@
             ['map', 'scan', 'stamps'].forEach(t => {
                 const btn = document.getElementById(`btn-${t}`);
                 if (btn) {
-                    if (t === tabName) {
-                        btn.className = "flex flex-col items-center text-amber-900 font-bold text-xs";
-                    } else {
-                        btn.className = "flex flex-col items-center text-gray-400 text-xs";
-                    }
+                    btn.className = t === tabName
+                        ? "flex flex-col items-center text-amber-900 font-bold text-xs"
+                        : "flex flex-col items-center text-gray-400 text-xs";
                 }
             });
 
@@ -557,3 +591,8 @@
     </script>
 </body>
 </html>
+```[cite: 17]
+
+### 反映後の確認ポイント
+* QR読取直後に「スタンプ・特典」タブへ切り替わっても、画面上部に `#spot-brief-card` でそのスポットの解説と見どころが残るため、モニター調査でも読みやすさを評価しやすくなります[cite: 17]。
+* もしGitHub Pages側のキャッシュが効いている場合は、反映後にスーパーリロード（またはシークレットタブ）で確認してください。
